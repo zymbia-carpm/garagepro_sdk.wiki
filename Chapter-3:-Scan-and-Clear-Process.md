@@ -71,7 +71,7 @@ Scan Process = GlobalStaticKeys.KEY_SCAN
 Clear Codes Process =  GlobalStaticKeys.KEY_CLEAR  
 
 In the onCreate() function of your activity, please initialize **mKeyType** variable and call **initializeActivityLaunchers()** function before you start with the scan process or clear codes process.  
-Please copy the above **initializeActivityLaunchers()** function and **onRequestPermissionsResult()** as it is in your activity.  
+*NOTE - Please copy the above **initializeActivityLaunchers()** function and **onRequestPermissionsResult()** as it is in your activity.*  
 
 ### Step 3: Call **'initScan(String makeName, String registrationNumber, String jobCardId)'** function
     String makeName = <Make/Manufacturer Name>;
