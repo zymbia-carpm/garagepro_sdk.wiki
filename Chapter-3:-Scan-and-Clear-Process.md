@@ -1,4 +1,4 @@
-After successful authentication, all the public classes and functions are available to you for implementation. This chapter explains how to run an advanced full scan and full clear codes process Please make sure that [Chapter 2: Authentication](https://github.com/zymbia-carpm/garagepro_sdk/wiki/Chapter-2:-Authentication) is implemented and the SDK is authenticated successfully before you proceed with this chapter.  
+After successful authentication, all the public classes and functions are available to you for implementation. This chapter explains how to run an advanced full scan and full clear codes process. Please make sure that [Chapter 2: Authentication](https://github.com/zymbia-carpm/garagepro_sdk/wiki/Chapter-2:-Authentication) is implemented and the SDK is authenticated successfully before you proceed with this chapter.  
 
 This chapter is divided into two modules - Scan Process and Clear Codes Process  
 
