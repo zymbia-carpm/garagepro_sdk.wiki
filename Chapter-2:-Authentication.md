@@ -27,6 +27,7 @@ The **'init()'** function checks the authentication of the user and pass token, 
 ### Step 3: Implement **'GProAuthenticationListener'** Listener
     public class YourActivity extends AppCompatActivity implements GProAuthenticationListener {
         ....
+        ...
         
         @Override
         public void onAuthenticationSuccess(String message) {
