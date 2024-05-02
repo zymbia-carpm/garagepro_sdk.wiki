@@ -66,7 +66,7 @@ First create two global ActivityResultLauncher objects -
 2. **mSettingsResultLauncher** -> This result launcher is to get activity result callback when the SDK opens device settings page to let the user enable the location and near by devices permissions, so that the SDK is able to connect to the scanner.  
 
 Then create one global String variable - 
-1. **mKeyType** -> This variable contains the key as to which process is initiated
+1. **mKeyType** -> This variable contains the key as to which process is initiated  
 Scan Process = GlobalStaticKeys.KEY_SCAN  
 Clear Codes Process =  GlobalStaticKeys.KEY_CLEAR  
 
