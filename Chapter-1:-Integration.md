@@ -21,5 +21,3 @@ Add the following code in your app level **'build.gradle'** file:
 Sync your project now.  
      
 That's it! This will integrate GaragePro android SDK into your project and you're free to use any public functions available.  
-
-*NOTE – There are enterprise authentication tokens required for this SDK to work, please contact us for more information at fix@carpm.in*
