@@ -109,12 +109,3 @@ This API is used to get the complete history for the signed user.
     
     // Query Parameter
     offset => number (Optional)
-  
-
-  
- If you have specific requirements or need further assistance regarding API integration, feel free to reach out to us at fix@carpm.in
-
-
-
-
-
