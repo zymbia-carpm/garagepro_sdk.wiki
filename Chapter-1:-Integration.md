@@ -15,7 +15,7 @@ Add the following code in your project level **'build.gradle'** file at the end:
 ### Step 2: Add GaragePro SDK dependency
 Add the following code in your app level **'build.gradle'** file: 
 
-    implementation ('com.github.zymbia-carpm:garagepro_sdk:v0.0.1') {
+    implementation ('com.github.zymbia-carpm:garagepro_sdk:v0.0.6') {
         transitive = true
     }
 Sync your project now.  
