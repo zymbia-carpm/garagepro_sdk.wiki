@@ -88,4 +88,139 @@ When you call the **'initLiveScan(...)'** function, the SDK will perform a serie
 3. **Bluetooth Status Check** -> After obtaining necessary permissions, the SDK checks the Bluetooth status on the device. If Bluetooth is disabled, the SDK prompts the user to enable Bluetooth before proceeding further.
 4. **Connect to Bluetooth Scanner** -> Once Bluetooth is enabled, the SDK opens a Bluetooth OBDII scanners dialog, displaying a list of available OBDII scanners. The user selects a scanner from the list and initiates the connection process by pressing **'Connect'**.
 5. **Start Scanning Process** -> Upon successful connection to the selected scanner, the SDK begins the scanning process. It fetches all the modules available for live data scan and returns a list of module names to the calling activity.  
-6. **Display Live Scan Modules** -> The callback function is **onLiveScanModulesList** 
+6. **Display Live Scan Modules** -> The callback function is **onLiveScanModulesList(List<String> moduleNames)** which will return a list of module names to select from.  
+
+### Step 4: Select a Live Data Scan Module
+After receiving the list of module names for the particular vehicle, you have to select a module to proceed further and get a list of commands available for a particular module.  
+Call **'selectLiveScanModule(String moduleName)'** function  
+
+    gProLiveScanProcess.selectLiveScanModule(moduleName);
+where moduleName is the selected module for which you want to see the available live data commands.  
+This function will fetch all the available live data commands for this selected module, and returns a hash map of the commands. The callback function is **onLiveScanModuleCommandList(HashMap<Integer, String> commandList)** where Key of the hashmap is an unique ID of the command, and Value is the name of the command.  
+
+### Step 5: Select Live Data Scan commands
+After receiving the list of commands for the particular module, you have to select the commands which you want to run in this live data scan.  
+Call **'selectLiveScanModuleCommands(HashMap<Integer, String> commandList)'** function  
+
+    gProLiveScanProcess.selectLiveScanModuleCommands(commandList);
+where commandList is the hashmap of the selected commands.  
+This function will start running the commands and return the values in a callback function.  
+
+### Step 6: Implement **'GProLiveScanListener'** Listener
+During the live data scan process, the SDK utilizes callback functions to provide feedback, results and handle various scenarios:  
+
+    public class YourActivity extends AppCompatActivity implements GProLiveScanListener {
+    ....
+    ...
+    
+    @Override
+    public void onLiveScanAuthenticationFailure(String message) {
+        Log.e(TAG, "Live Scan Authentication failure: " + message);
+        // Triggered if authentication fails during the live data scan process
+    }
+
+    @Override
+    public void onLiveScanPermissionRequest(int requestCode) {
+        Log.d(TAG, "Live Scan Permission request: " + requestCode);
+        // Copy the below code as it is
+        runOnUiThread(() -> {
+            if (requestCode == GlobalStaticKeys.RC_ENABLE_BT) {
+                Intent enableBtIntent = new Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE);
+                mBtResultLauncher.launch(enableBtIntent);
+            } else if (requestCode == GlobalStaticKeys.RC_ENABLE_LOCATION) {
+                Intent intent = new Intent();
+                intent.setAction(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+                Uri uri = Uri.fromParts("package", MainActivity.this.getPackageName(), null);
+                intent.setData(uri);
+                mSettingsResultLauncher.launch(intent);
+            }
+        });
+    }
+
+    @Override
+    public void onLiveScanPermissionFailure(String message) {
+        Log.e(TAG, "Live Scan Permission failure: " + message);
+        // Indicates failure when user denies the permissions during the live data scan process
+    }
+
+    @Override
+    public void onLiveScanScannerConnectionCompleted(String message) {
+        Log.d(TAG, "Live Scan scanner connection completed: " + message);
+        // Notifies successful connection to the Bluetooth scanner.
+    }
+
+    @Override
+    public void onLiveScanScannerConnectionFailed(String message) {
+        Log.e(TAG, "Live Scan scanner connection failed: " + message);
+        // Indicates failure to connect to the Bluetooth scanner. You have to check that the scanner is connected to the vehicle's OBDII port 
+        // and the battery light is working, and that the scanner selected in the SDK is the same. 
+        // Try starting the live data scan process again.
+    }
+
+    @Override
+    public void onLiveScanModulesList(List<String> moduleList) {
+        Log.d(TAG, "List of Modules: " + moduleList.size());
+        for (String moduleName : moduleList) {
+            Log.d(TAG, "Module Name: " + moduleName);
+        }
+        // Returns a list of module names for which live data commands are available for the selected vehicle
+    }
+
+    @Override
+    public void onLiveScanModuleCommandList(HashMap<Integer, String> commandList) {
+        Log.d(TAG, "List of commands: " + commandList.size());
+        for (Map.Entry<Integer, String> entry : commandList.entrySet()) {
+            Log.d(TAG, "Command: " + entry.getKey() + "/" + entry.getValue());
+        }
+        // Returns a hash map of live data commands available for the selected module and vehicle
+    }
+
+    @Override
+    public void onLiveScanResultUpdate(ConcurrentHashMap<String, LiveDataContract> resultHashMap) {
+        Log.d(TAG, "Result Map: " + resultHashMap.size());
+        for (Map.Entry<Integer, LiveDataContract> entry : resultHashMap.entrySet()) {
+            Log.d(TAG, "Command Name: " + entry.getKey());
+            Log.d(TAG, "Command Result: " + entry.getValue());
+        }
+        // Returns a hash map of the selected live data command results
+    }
+
+    @Override
+    public void onLiveScanCompleted(String makeName, String modelName, String variantName, String registrationNumber, String jobCardId, String message, int scanBackendId) {
+        Log.d(TAG, "Live Scan completed: " + message);
+        // Notifies successful completion of the live data scan process.
+    }
+
+    @Override
+    public void onLiveScanAbrupted(String makeName, String modelName, String variantName, String registrationNumber, String jobCardId, String message) {
+        Log.e(TAG, "Live Scan abrupted: " + message);
+        // Indicates an abrupt end to the live data scan process due to user action or other reasons.
+    }
+
+    @Override
+    public void onLiveScanFailed(String makeName, String modelName, String variantName, String registrationNumber, String jobCardId, String message) {
+        Log.e(TAG, "Live Scan failed: " + message);
+        // Notifies failure in the live data scan process due to some unexpected reasons like connection failure etc.
+    }  
+
+
+Implementing these callback functions in your application allows you to handle different scenarios gracefully and provide appropriate feedback to the user throughout the live data scan process.  
+
+### Step 7: Understanding the Commands Result Map - ConcurrentHashMap<String, LiveDataContract> resultHashMap
+In this result hash map, Key is the command name, and Value is a custom class which contains different fields for different result values. Here is the 
+1. **Key** -> Command Name, for example Speed, RPM, Engine Load etc.
+2. **Value** -> Custom class called LiveDataContract which contains fields for different result values. Here is the detailed explaination of the fields - 
+ 
+   1. **id** -> Unique ID of the live data command
+   2. **name** -> Name of the live data command
+   3. **metricUnit** -> Unit of the live data command, in metric or SI unit system. For example Km/hr or degree celsius etc.
+   4. **imperialUnit** -> Unit of the live data command, in imperial unit system. For example miles/hr or degree fahrenheit etc.
+   5. **metricResult** -> Final decoded value of the live data command, in metric or SI unit system
+   6. **imperialResult** -> Final decoded value of the live data command, in imperial system
+   7. **createdAt** -> Timestamp when the entry is created
+   8. **rawException** -> Any exception which may have occurred during the calculation of the live data command
+   9. **module** -> Module name selected
+
+### Step 8: End Live Data Scan Process  
+    gProLiveScanProcess.endLiveScan();
+Call **endLiveScan()** to stop the scan instantly, and save the data whatever is gathered till now. Live Data Scan will not end on its own, so this function should be called whenever you want to end the live data scan.
