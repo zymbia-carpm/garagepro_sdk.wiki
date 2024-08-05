@@ -208,8 +208,8 @@ Implementing these callback functions in your application allows you to handle d
 
 ### Step 7: Understanding the Commands Result Map - ConcurrentHashMap<String, LiveDataContract> resultHashMap
 In this result hash map, Key is the command name, and Value is a custom class which contains different fields for different result values. Here is the 
-1. **Key** -> Command Name, for example Speed, RPM, Engine Load etc.
-2. **Value** -> Custom class called LiveDataContract which contains fields for different result values. Here is the detailed explaination of the fields - 
+1. **Key (String)** -> Command Name, for example Speed, RPM, Engine Load etc.
+2. **Value (LiveDataContract)** -> Custom class called LiveDataContract which contains fields for different result values. Here is the detailed explaination of the fields - 
  
    1. **id** -> Unique ID of the live data command
    2. **name** -> Name of the live data command
