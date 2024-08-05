@@ -91,7 +91,7 @@ When you call the **'initScan(...)'** function, the SDK will perform a series of
 5. **Start Scanning Process** -> Upon successful connection to the selected scanner, the SDK begins the scanning process. It retrieves real-time data, trouble codes, and vehicle information from various systems like Engine, ABS, SRS, and more.  
 
 ### Step 4: Implement **'GProScanListener'** Listener
-After the scan process steps, the SDK utilizes callback functions to provide feedback and handle various scenarios:  
+After the scan process stops, the SDK utilizes callback functions to provide feedback and handle various scenarios:  
 
     public class YourActivity extends AppCompatActivity implements GProScanListener {
     ....
