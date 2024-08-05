@@ -124,7 +124,7 @@ After the scan process stops, the SDK utilizes callback functions to provide fee
     @Override
     public void onPermissionFailure(String scanOrClear, String message) {
         Log.e(TAG, "Permission failure: " + scanOrClear + ": " + message);
-        // Indicated failure when user denies the permissions during the scan/clear codes process
+        // Indicates failure when user denies the permissions during the scan/clear codes process
     }
 
     @Override
