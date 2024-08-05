@@ -10,3 +10,4 @@ The SDK implementation is divided into four chapters:
 2. Authentication
 3. Scan and Clear Codes Process
 4. PDF Reports and Data
+5. Live Data Scan Process (SDK version > 10 (0.1.0))
