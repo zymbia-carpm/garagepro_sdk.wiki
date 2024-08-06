@@ -142,9 +142,9 @@ After the scan process stops, the SDK utilizes callback functions to provide fee
     }
 
     @Override
-    public void onScanCompleted(String makeName, String registrationNumber, String jobCardId, String message) {
+    public void onScanCompleted(String makeName, String registrationNumber, String jobCardId, String message, int scanId) {
         Log.d(TAG, "Scan completed: " + message);
-        // Notifies successful completion of the scan process.
+        // Notifies successful completion of the scan process. Scan id can be used to retrieve the report details from CaRPM APIs.
     }
 
     @Override
@@ -189,7 +189,7 @@ When you call the **'initClearCodes(...)'** function, the SDK will perform a ser
 All the callback functions implemented for scan process will remain the same in clear codes process as well. There are few of the callback functions which are specific to the clear codes process which are -  
 
     @Override
-    public void onClearCompleted(String makeName, String registrationNumber, String jobCardId, String message) {
+    public void onClearCompleted(String makeName, String registrationNumber, String jobCardId, String message, int clearId) {
         Log.d(TAG, "Clear completed: " + message);
         // Notifies successful completion of the clear codes process.
     }
