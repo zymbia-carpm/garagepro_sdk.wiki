@@ -186,9 +186,9 @@ During the live data scan process, the SDK utilizes callback functions to provid
     }
 
     @Override
-    public void onLiveScanCompleted(String makeName, String modelName, String variantName, String registrationNumber, String jobCardId, String message, int scanBackendId) {
+    public void onLiveScanCompleted(String makeName, String modelName, String variantName, String registrationNumber, String jobCardId, String message, int scanId) {
         Log.d(TAG, "Live Scan completed: " + message);
-        // Notifies successful completion of the live data scan process.
+        // Notifies successful completion of the live data scan process. Scan id can be used to retrieve the report details from CaRPM APIs.
     }
 
     @Override
