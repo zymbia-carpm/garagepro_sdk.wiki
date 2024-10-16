@@ -216,6 +216,8 @@ All the callback functions implemented for scan process will remain the same in 
         // percentCompletion value will range from 0 - 100
     }
 
+>Note - For changes in version 16 (0.1.6), please visit [Version 16 (0.1.6) Release Notes](https://github.com/zymbia-carpm/garagepro_sdk/wiki/Chapter-6:-Module-wise-Scan-and-Clear-Process-%E2%80%90-Version-16-(0.1.6)-update).
+
   
 ## Additional Functions
 There are a few additional functions available in scan and clear codes process -  
