@@ -167,6 +167,9 @@ After the scan process stops, the SDK utilizes callback functions to provide fee
     }
 
 Implementing these callback functions in your application allows you to handle different scenarios gracefully and provide appropriate feedback to the user throughout the scan process.  
+
+>Note - For changes in version 16 (0.1.6), please visit [Version 16 (0.1.6) Release Notes](https://github.com/zymbia-carpm/garagepro_sdk/wiki/Chapter-6:-Module-wise-Scan-and-Clear-Process-%E2%80%90-Version-16-(0.1.6)-update).
+
 There are other callback functions also which are specific to the clear process, we will discuss those in the next module which is Clear Codes Process.  
 
 ## Module 2: Clear Codes Process
