@@ -235,5 +235,5 @@ There are a few additional functions available in scan and clear codes process -
     gProScanProcess.selectScanner();
 
 
->Note - selectScanner() function is only available in version 23 (0.2.3) and above
+>Note - selectScanner() function is only available in version 24 (0.2.4) and above
     
