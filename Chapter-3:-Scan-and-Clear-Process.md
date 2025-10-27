@@ -234,4 +234,6 @@ There are a few additional functions available in scan and clear codes process -
     // Can be used if user has changed scanner or is having trouble to connect to the scanner, he can manually select the scanner from here
     gProScanProcess.selectScanner();
 
+
+>Note - selectScanner() function is only available in version 23 (0.2.3) and above
     
