@@ -229,4 +229,9 @@ There are a few additional functions available in scan and clear codes process -
     // This function can be used to stop the clear codes instantly, and save whatever data is gathered till now.
     // Can be used if the process gets stuck somehow, or the progress completion is not updating
     gProScanProcess.abruptEndClearCodes();
+
+    // This function can be used to select bluetooth scanner manually. This will reset any existing connection.
+    // Can be used if user has changed scanner or is having trouble to connect to the scanner, he can manually select the scanner from here
+    gProScanProcess.selectScanner();
+
     
