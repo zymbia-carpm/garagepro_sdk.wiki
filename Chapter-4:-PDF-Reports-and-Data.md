@@ -88,11 +88,11 @@ This request is used to get all the details about a particular report for the si
     X-User-Token => {{authentication_token}}
     
     
-    {{url}}/mechanic/reports/get_report?report_id=3069889
+    {{url}}/mechanic/reports/get_report?scan_id=3069889
     
     
     // Query Parameter
-    report_id => report id
+    scan_id => scan id returned in the onScanCompleted function
   
 ### 4. User History API - GET request
 This API is used to get the complete history for the signed user.  
