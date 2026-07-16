@@ -11,3 +11,7 @@ The SDK implementation is divided into four chapters:
 3. Scan and Clear Codes Process
 4. PDF Reports and Data
 5. Live Data Scan Process (SDK version > 10 (0.1.0))
+
+## Version updates
+- Module-wise Scan and Clear Process (SDK version 17 (0.1.7))
+- Wired UART Transport & Force Stop (SDK version 32 (0.3.5))
