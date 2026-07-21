@@ -15,3 +15,4 @@ The SDK implementation is divided into four chapters:
 ## Version updates
 - Module-wise Scan and Clear Process (SDK version 17 (0.1.7))
 - Wired UART Transport & Force Stop (SDK version 32 (0.3.5))
+- C2C Serial Device Support (SDK version 34 (0.3.7))
