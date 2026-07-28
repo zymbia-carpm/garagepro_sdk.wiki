@@ -1,4 +1,4 @@
-This update (SDK version 36, **0.5.0**) is fully backward compatible. Existing code continues to
+This update (SDK version 36, **0.4.1**) is fully backward compatible. Existing code continues to
 work unchanged; the new listener described below is optional.
 
 ## K-Line modules on the C2C serial device
@@ -93,7 +93,7 @@ scan tolerates being offline.
 
 ## Upgrade
 
-    implementation ('com.github.zymbia-carpm:garagepro_sdk:v0.5.0') {
+    implementation ('com.github.zymbia-carpm:garagepro_sdk:v0.4.1') {
         transitive = true
     }
 

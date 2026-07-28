@@ -9,7 +9,7 @@ live data. Connect exactly as described in *Chapter 8*:
     GProDeviceConnection connection = GProDeviceConnection.forUart("/dev/ttyS1", 115200);
 
 *NOTE — In this version, modules that communicate over K-Line were not reachable through the C2C
-device. This no longer applies from SDK version 36 (0.5.0): see Chapter 10.*
+device. This no longer applies from SDK version 36 (0.4.1): see Chapter 10.*
 
 ## Wider module coverage on BLE scanners
 
