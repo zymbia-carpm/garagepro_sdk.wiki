@@ -18,3 +18,4 @@ The SDK implementation is divided into four chapters:
 - C2C Serial Device Support (SDK version 34 (0.3.7))
 - C2C & K-Line Module Support (SDK version 35 (0.4.0))
 - K-Line on C2C & Deferred Scan IDs (SDK version 36 (0.4.1))
+- HCV DPF Regeneration for Ashok Leyland (SDK version 49 (0.8.0))
