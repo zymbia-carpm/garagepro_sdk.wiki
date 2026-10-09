@@ -135,14 +135,16 @@ From **0.8.4** the SDK opens each K-Line control unit with the scanner's Start C
 (`$apkss`) before reading it, following the scanner's K-Line Start Communication documents.
 
 If a scanner does not acknowledge the command, for example because its firmware predates it, the SDK
-detects this on the first K-Line control unit and reads K-Line as in 0.8.3 for the rest of that
-connection. To use the 0.8.3 behaviour on every scanner, turn it off **before creating the
-connection**:
+reads K-Line as in 0.8.3 for the rest of that connection. From **0.8.5** it does so only after two
+K-Line control units in a row go unacknowledged and only if the scanner has never acknowledged the
+command on that connection; scanners with firmware SV 2.39 or later always keep using it. To use
+the 0.8.3 behaviour on every scanner, turn it off **before creating the connection**:
 
     GProDeviceConnection.setNlc400KlineStartCommunicationEnabled(false);
 
 The scanner takes 8 to 10 seconds to open a K-Line control unit, and the SDK waits up to 12 seconds
-for it. Leave that wait at its default unless we ask you to change it:
+for it, after first waiting for the scanner to be ready. Leave that wait at its default unless we ask
+you to change it:
 
     GProDeviceConnection.setNlc400KlineStartTimeoutMs(0);   // 0 = the built-in 12 seconds
 
@@ -160,7 +162,7 @@ Off by default. Leave it off in production.
 
 ## Upgrade
 
-    implementation ('com.github.zymbia-carpm:garagepro_sdk:v0.8.4') {
+    implementation ('com.github.zymbia-carpm:garagepro_sdk:v0.8.5') {
         transitive = true
     }
 
