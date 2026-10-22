@@ -33,10 +33,11 @@ SDK asks, then confirms in the app.
 The SDK asks for Bluetooth permissions (and offers to turn Bluetooth on) by itself. You do not need
 to forward permission or activity results to it.
 
-The regeneration opens its own connection to the scanner and closes it when its screens close. Most
-scanners accept one connection at a time, so if your app is still connected to the same scanner
-through a `GProScanProcess` or `GProLiveScanProcess`, call `forceStop()` on it before starting a
-regeneration.
+The regeneration opens its own connection to the scanner and closes it when its screens close.
+
+>Note (SDK version 0.9.0 and above) - You no longer need to call **'forceStop()'** on a **'GProScanProcess'** or **'GProLiveScanProcess'** before starting a regeneration. If the SDK still holds an idle connection to the scanner, the regeneration closes it before it connects, and your scan and live objects connect again the next time they start. A regeneration does not start while another operation is sending commands to the scanner: it reports **'onDpfFailed'**. See [Chapter 13](https://github.com/zymbia-carpm/garagepro_sdk/wiki/Chapter-13:-Shared-Connection,-Supported-Live-Readings-and-Scan-VIN-%28v0.9.0-update%29).
+
+Before version 0.9.0: most scanners accept one connection at a time, so if your app is still connected to the same scanner through a `GProScanProcess` or `GProLiveScanProcess`, call `forceStop()` on it before starting a regeneration.
 
 ## Step 1: Start the regeneration
 

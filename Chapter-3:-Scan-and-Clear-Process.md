@@ -90,8 +90,11 @@ When you call the **'initScan(...)'** function, the SDK will perform a series of
 4. **Connect to Bluetooth Scanner** -> Once Bluetooth is enabled, the SDK opens a Bluetooth OBDII scanners dialog, displaying a list of available OBDII scanners. The user selects a scanner from the list and initiates the connection process by pressing **'Connect'**.
 5. **Start Scanning Process** -> Upon successful connection to the selected scanner, the SDK begins the scanning process. It retrieves real-time data, trouble codes, and vehicle information from various systems like Engine, ABS, SRS, and more.  
 
+>Note (SDK version 0.9.0 and above) - If the SDK already has an open connection to the selected scanner, for example from an earlier VIN check, scan, clear codes or live data run, even on another process object, it reuses that connection and skips step 4: the scanner dialog is not shown, and **'onScannerConnectionCompleted'** still fires. You no longer need to call **'forceStop()'** between stages. While one operation is running, starting another one fails at once. See [Chapter 13](https://github.com/zymbia-carpm/garagepro_sdk/wiki/Chapter-13:-Shared-Connection,-Supported-Live-Readings-and-Scan-VIN-%28v0.9.0-update%29).
+
 ### Step 4: Implement **'GProScanListener'** Listener
 After the scan process stops, the SDK utilizes callback functions to provide feedback and handle various scenarios:  
+
 
     public class YourActivity extends AppCompatActivity implements GProScanListener {
     ....
@@ -150,13 +153,13 @@ After the scan process stops, the SDK utilizes callback functions to provide fee
     @Override
     public void onScanAbrupted(String makeName, String registrationNumber, String jobCardId, String message) {
         Log.e(TAG, "Scan abrupted: " + message);
-        // Indicates an abrupt end to the scan process due to user action or other reasons.
+        // Your app stopped the scan: abruptEndScan() or forceStop(). A scan that ended on its own arrives in onScanFailed.
     }
 
     @Override
     public void onScanFailed(String makeName, String registrationNumber, String jobCardId, String message) {
         Log.e(TAG, "Scan failed: " + message);
-        // Notifies failure in the scan process due to some unexpected reasons like connection failure etc.
+        // The scan ended on its own: the connection to the scanner was lost, the adapter stopped responding, a lookup failed, or another operation was already in progress.
     }
 
     @Override
@@ -169,6 +172,41 @@ After the scan process stops, the SDK utilizes callback functions to provide fee
 Implementing these callback functions in your application allows you to handle different scenarios gracefully and provide appropriate feedback to the user throughout the scan process.  
 
 >Note - For changes in version 17 (0.1.7), please visit [Version 17 (0.1.7) Release Notes](https://github.com/zymbia-carpm/garagepro_sdk/wiki/Chapter-6:-Module-wise-Scan-and-Clear-Process-%E2%80%90-Version-17-(0.1.7)-update).
+
+### Step 5 (optional, SDK version 0.9.0 and above): Receive the VIN of the scan
+A fault scan reads the vehicle's VIN as its first step. To receive it as soon as that step ends, before the first module is scanned, register a **'GProScanVinListener'** before you call **'initScan(...)'**:
+
+    gProScanProcess.setScanVinListener(new GProScanVinListener() {
+        @Override
+        public void onScanVinRead(GProScanVin scanVin) {
+            String vin = scanVin.getVin();          // null unless the status is STATUS_READ
+            String status = scanVin.getStatus();
+            // scanVin.getMakeName(), getRegistrationNumber(), getJobCardId()
+            // scanVin.getLocalScanId() -> same id as gProScanProcess.getLocalScanId()
+        }
+    });
+
+**'GProScanVin'** is in the package **'com.zymbia.garageprosdk.dataContracts'**. **'getStatus()'** returns one of -
+1. **STATUS_READ** -> A VIN was read. **'getVin()'** is not null.
+2. **STATUS_NOT_PROGRAMMED** -> No VIN was read, and at least one control unit answered with a blank placeholder (for example seventeen zeros). The vehicle's VIN was never programmed.
+3. **STATUS_NO_ANSWER** -> The VIN step finished, but no control unit returned a VIN.
+4. **STATUS_STOPPED** -> The scan ended before its VIN step finished, and no VIN had been read by then. The scan's own failed or abrupted callback follows.
+
+How it behaves -
+1. It fires at most once per scan started with **'initScan(makeName, registrationNumber, jobCardId)'**, on the main thread, whether or not a VIN was found.
+2. If the scan ends after you selected its modules but before its VIN step finished, it still fires (**STATUS_STOPPED**), before the scan's own final callback. It does not fire if the scan ends before you selected its modules, for example when the scanner connection fails.
+3. **'initScan(int ucmId)'** has no VIN step and never fires it.
+4. A VIN made of 17 identical characters, such as 00000000000000000, is not a VIN: **'getVin()'** is null and the status is **STATUS_NOT_PROGRAMMED**.
+5. It can be called from inside **'abruptEndScan()'** or **'forceStop()'**, so do not start a new run from it.
+6. Pass **null** to **'setScanVinListener(...)'** to unregister.
+
+### One of three endings, every time (SDK version 0.9.0 and above)
+Each scan or clear ends in exactly one of three callbacks -
+1. **Completed** (**'onScanCompleted'** / **'onClearCompleted'**) -> The run finished normally.
+2. **Failed** (**'onScanFailed'** / **'onClearFailed'**) -> The run ended on its own: the connection to the scanner was lost, the adapter stopped responding, a lookup failed, or another operation was already in progress.
+3. **Abrupted** (**'onScanAbrupted'** / **'onClearAbrupted'**) -> Your app stopped the run with **'abruptEndScan()'**, **'abruptEndClearCodes()'** or **'forceStop()'**.
+
+A scanner that never connects (**'onScannerConnectionFailed'**), a failed authentication and a declined permission still have no terminal callback, only their own. The full rule, with the VIN check and live data, is in [Chapter 13](https://github.com/zymbia-carpm/garagepro_sdk/wiki/Chapter-13:-Shared-Connection,-Supported-Live-Readings-and-Scan-VIN-%28v0.9.0-update%29).
 
 There are other callback functions also which are specific to the clear process, we will discuss those in the next module which is Clear Codes Process.  
 
@@ -200,13 +238,13 @@ All the callback functions implemented for scan process will remain the same in 
     @Override
     public void onClearAbrupted(String makeName, String registrationNumber, String jobCardId, String message) {
         Log.e(TAG, "Clear abrupted: " + message);
-        // Indicates an abrupt end to the clear codes process due to user action or other reasons.
+        // Your app stopped the clear codes process: abruptEndClearCodes() or forceStop(). A clear that ended on its own arrives in onClearFailed.
     }
 
     @Override
     public void onClearFailed(String makeName, String registrationNumber, String jobCardId, String message) {
         Log.e(TAG, "Clear failed: " + message);
-        // Notifies failure in the clear codes process due to some unexpected reasons like connection failure etc.
+        // The clear codes process ended on its own: the connection to the scanner was lost, the adapter stopped responding, a lookup failed, or another operation was already in progress.
     }
 
     @Override
@@ -236,4 +274,18 @@ There are a few additional functions available in scan and clear codes process -
 
 
 >Note - selectScanner() function is only available in version 24 (0.2.4) and above
+
+    // This function stops whatever is running on the connection, closes the connection and lets you know when it is closed.
+    // From version 0.9.0 it also ends an operation that another process object (for example a GProLiveScanProcess) is running on the same connection.
+    // On an object that has nothing running, it leaves another object's run that started in the last 30 seconds,
+    // and the connection, alone, and still lets you know. An older run is stopped as above.
+    gProScanProcess.forceStop(new GProConnectionClosedListener() {
+        @Override
+        public void onConnectionClosed(String message) {
+            // The same object can start a new run from here; the SDK connects to the scanner again.
+        }
+    });
+
+>Note - Since version 0.9.0, **'forceStop()'** is not needed between a VIN check, a scan, a clear and live data: they share one connection. Starting an operation while another is still running fails at once through the failure callback of the operation you tried, with the message "Another operation is already in progress; end it before starting a new one". See [Chapter 13](https://github.com/zymbia-carpm/garagepro_sdk/wiki/Chapter-13:-Shared-Connection,-Supported-Live-Readings-and-Scan-VIN-%28v0.9.0-update%29).
+
     

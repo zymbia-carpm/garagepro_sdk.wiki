@@ -20,3 +20,4 @@ The SDK implementation is divided into five chapters:
 - [Chapter 10: K-Line on C2C & Deferred Scan IDs](https://github.com/zymbia-carpm/garagepro_sdk/wiki/Chapter-10:-K-Line-on-C2C-and-Deferred-Scan-IDs-%28v0.4.1-update%29) (SDK version 36 (0.4.1))
 - [Chapter 11: HCV DPF Regeneration for Ashok Leyland](https://github.com/zymbia-carpm/garagepro_sdk/wiki/Chapter-11:-HCV-DPF-Regeneration-%28v0.8.0-update%29) (SDK version 49 (0.8.0))
 - [Chapter 12: NLC400 BLE Scanner Support](https://github.com/zymbia-carpm/garagepro_sdk/wiki/Chapter-12:-NLC400-BLE-Scanner-Support) (SDK version 29 (0.3.2); live data needs 0.6.6)
+- [Chapter 13: Shared Connection, Supported Live Readings and Scan VIN](https://github.com/zymbia-carpm/garagepro_sdk/wiki/Chapter-13:-Shared-Connection,-Supported-Live-Readings-and-Scan-VIN-%28v0.9.0-update%29) (SDK version 0.9.0)

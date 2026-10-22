@@ -90,6 +90,8 @@ When you call the **'initLiveScan(...)'** function, the SDK will perform a serie
 5. **Start Scanning Process** -> Upon successful connection to the selected scanner, the SDK begins the scanning process. It fetches all the modules available for live data scan and returns a list of module names to the calling activity.  
 6. **Display Live Scan Modules** -> The callback function is **onLiveScanModulesList(List<String> moduleNames)** which will return a list of module names to select from.  
 
+>Note (SDK version 0.9.0 and above) - If the SDK already has an open connection to the selected scanner, for example from a VIN check or a scan you ran just before, even on another process object, it reuses that connection and skips step 4: the scanner dialog is not shown, and **'onLiveScanScannerConnectionCompleted'** still fires. If the scanner connection has dropped by the time you select the readings (Step 5), the session ends with **'onLiveScanFailed'**; call **'initLiveScan(...)'** again. See [Chapter 13](https://github.com/zymbia-carpm/garagepro_sdk/wiki/Chapter-13:-Shared-Connection,-Supported-Live-Readings-and-Scan-VIN-%28v0.9.0-update%29).
+
 ### Step 4: Select a Live Data Scan Module
 After receiving the list of module names for the particular vehicle, you have to select a module to proceed further and get a list of commands available for a particular module.  
 Call **'selectLiveScanModule(String moduleName)'** function  
@@ -97,6 +99,23 @@ Call **'selectLiveScanModule(String moduleName)'** function
     gProLiveScanProcess.selectLiveScanModule(moduleName);
 where moduleName is the selected module for which you want to see the available live data commands.  
 This function will fetch all the available live data commands for this selected module, and returns a hash map of the commands. The callback function is **onLiveScanModuleCommandList(HashMap<Integer, String> commandList)** where Key of the hashmap is an unique ID of the command, and Value is the name of the command.  
+
+**Optional (SDK version 0.9.0 and above): offer only the readings this vehicle supports.** Register a **'GProLiveDataSupportListener'** before you call **'initLiveScan(...)'**. While it is registered, **'selectLiveScanModule(...)'** runs a short check of the vehicle (usually 1 to 3 seconds, but up to about 20 seconds when the adapter is barely answering, so show a progress indicator and ignore further module taps until the list arrives), and the result arrives just before **'onLiveScanModuleCommandList'**, which still carries the full list:
+
+    gProLiveScanProcess.setLiveDataSupportListener(new GProLiveDataSupportListener() {
+        @Override
+        public void onLiveDataSupportChecked(GProLiveDataSupport support) {
+            mSupport = support;     // GProLiveDataSupport is in com.zymbia.garageprosdk.dataContracts
+        }
+    });
+
+    // later, in onLiveScanModuleCommandList(commandList):
+    for (Map.Entry<Integer, String> reading : commandList.entrySet()) {
+        if (mSupport != null && !mSupport.isSupported(reading.getKey())) continue;   // not supported by this vehicle
+        // show this reading
+    }
+
+Readings the check cannot confirm (battery voltage, manufacturer-specific readings and anything the vehicle gave no answer about) count as supported, so they stay in the list. The SDK polls exactly the readings you select in Step 5. The statuses and every method of **'GProLiveDataSupport'** are in [Chapter 13](https://github.com/zymbia-carpm/garagepro_sdk/wiki/Chapter-13:-Shared-Connection,-Supported-Live-Readings-and-Scan-VIN-%28v0.9.0-update%29).
 
 ### Step 5: Select Live Data Scan commands
 After receiving the list of commands for the particular module, you have to select the commands which you want to run in this live data scan.  
@@ -106,8 +125,12 @@ Call **'selectLiveScanModuleCommands(HashMap<Integer, String> commandList)'** fu
 where commandList is the hashmap of the selected commands.  
 This function will start running the commands and return the values in a callback function.  
 
+>Note (SDK version 0.9.0 and above) - If you select readings again while the live data session is running, the session continues: it keeps its one record and the new readings are added in order. After **'endLiveScan()'**, selecting a module again starts a new session.
+
+
 ### Step 6: Implement **'GProLiveScanListener'** Listener
 During the live data scan process, the SDK utilizes callback functions to provide feedback, results and handle various scenarios:  
+
 
     public class YourActivity extends AppCompatActivity implements GProLiveScanListener {
     ....
@@ -194,13 +217,13 @@ During the live data scan process, the SDK utilizes callback functions to provid
     @Override
     public void onLiveScanAbrupted(String makeName, String modelName, String variantName, String registrationNumber, String jobCardId, String message) {
         Log.e(TAG, "Live Scan abrupted: " + message);
-        // Indicates an abrupt end to the live data scan process due to user action or other reasons.
+        // Your app stopped the live data scan with forceStop() (endLiveScan() ends in onLiveScanCompleted). A scan that ended on its own arrives in onLiveScanFailed.
     }
 
     @Override
     public void onLiveScanFailed(String makeName, String modelName, String variantName, String registrationNumber, String jobCardId, String message) {
         Log.e(TAG, "Live Scan failed: " + message);
-        // Notifies failure in the live data scan process due to some unexpected reasons like connection failure etc.
+        // The live data scan ended on its own: the connection to the scanner was lost, the adapter stopped responding, a lookup failed, or another operation was already in progress.
     }  
 
 
@@ -224,3 +247,6 @@ In this result hash map, Key is the command name, and Value is a custom class wh
 ### Step 8: End Live Data Scan Process  
     gProLiveScanProcess.endLiveScan();
 Call **endLiveScan()** to stop the scan instantly, and save the data whatever is gathered till now. Live Data Scan will not end on its own, so this function should be called whenever you want to end the live data scan.
+
+>Note (SDK version 0.9.0 and above) - Every live data run ends in exactly one of three callbacks: **'onLiveScanCompleted'** after **'endLiveScan()'**, **'onLiveScanFailed'** when the run ends on its own (for example the connection to the scanner is lost), and **'onLiveScanAbrupted'** when your app calls **'forceStop()'**. Before version 0.9.0, **'forceStop()'** during live data ended in **'onLiveScanCompleted'**. A lost connection is **'onLiveScanFailed'**, not **'onLiveScanAbrupted'**. See [Chapter 13](https://github.com/zymbia-carpm/garagepro_sdk/wiki/Chapter-13:-Shared-Connection,-Supported-Live-Readings-and-Scan-VIN-%28v0.9.0-update%29).
+
