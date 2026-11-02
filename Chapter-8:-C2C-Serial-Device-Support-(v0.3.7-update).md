@@ -30,6 +30,16 @@ Live data works the same way:
 Every result and failure is delivered through the same **'GProScanListener'** /
 **'GProLiveScanListener'** callbacks you already use — there are no new interfaces to implement.*
 
+## Scans stop while the engine is running (SDK version 0.9.1 and above)
+
+A fault scan or a clear-codes run on the C2C device ends if the engine is running when it starts or
+is started during the run. It also ends if the vehicle is moving. The run ends through
+**'onScanFailed'** or **'onClearFailed'**, and the message asks the user to switch the engine off,
+keep the ignition on, and start again. If the SDK cannot tell whether the engine is running, the run
+goes ahead.
+
+*VIN checks, live data and DPF regeneration are not affected.*
+
 ## Stop a scan on demand
 
 You can stop an in-progress scan or live scan immediately and release the connection:
