@@ -244,9 +244,13 @@ In this result hash map, Key is the command name, and Value is a custom class wh
    8. **rawException** -> Any exception which may have occurred during the calculation of the live data command
    9. **module** -> Module name selected
 
+>Note (SDK version 0.9.2 and above) - The result map holds only the readings the user selected. The adapter setup commands sent between readings (such as **AT SP ...** and **AT SH ...**) are no longer included.
+
 ### Step 8: End Live Data Scan Process  
     gProLiveScanProcess.endLiveScan();
 Call **endLiveScan()** to stop the scan instantly, and save the data whatever is gathered till now. Live Data Scan will not end on its own, so this function should be called whenever you want to end the live data scan.
+
+>Note - A live data session's readings are saved and uploaded only when the session ends: after **'endLiveScan()'**, after **'forceStop()'**, or when the run ends on its own. If your app leaves the live data screen without calling **'endLiveScan()'** or **'forceStop()'**, that session's readings are not uploaded.
 
 >Note (SDK version 0.9.0 and above) - Every live data run ends in exactly one of three callbacks: **'onLiveScanCompleted'** after **'endLiveScan()'**, **'onLiveScanFailed'** when the run ends on its own (for example the connection to the scanner is lost), and **'onLiveScanAbrupted'** when your app calls **'forceStop()'**. Before version 0.9.0, **'forceStop()'** during live data ended in **'onLiveScanCompleted'**. A lost connection is **'onLiveScanFailed'**, not **'onLiveScanAbrupted'**. See [Chapter 13](https://github.com/zymbia-carpm/garagepro_sdk/wiki/Chapter-13:-Shared-Connection,-Supported-Live-Readings-and-Scan-VIN-%28v0.9.0-update%29).
 
