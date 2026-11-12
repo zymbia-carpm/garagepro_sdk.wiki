@@ -92,6 +92,17 @@ When you call the **'initLiveScan(...)'** function, the SDK will perform a serie
 
 >Note (SDK version 0.9.0 and above) - If the SDK already has an open connection to the selected scanner, for example from a VIN check or a scan you ran just before, even on another process object, it reuses that connection and skips step 4: the scanner dialog is not shown, and **'onLiveScanScannerConnectionCompleted'** still fires. If the scanner connection has dropped by the time you select the readings (Step 5), the session ends with **'onLiveScanFailed'**; call **'initLiveScan(...)'** again. See [Chapter 13](https://github.com/zymbia-carpm/garagepro_sdk/wiki/Chapter-13:-Shared-Connection,-Supported-Live-Readings-and-Scan-VIN-%28v0.9.0-update%29).
 
+>Note (SDK version 0.10.0 and above) - **Emission norm for Ashok Leyland HCV trucks (optional).** For the makes Ashok Leyland HCV and Ashok Leyland HCV EDC you can pass the truck's emission norm as one more parameter, so that the module list holds only the modules that fit the truck:
+>
+>     String emissionNorm = "BS6";   // or "BS4"
+>     gProLiveScanProcess.initLiveScan(makeName, modelName, variantName, registrationNumber, jobCardId, emissionNorm);
+>
+>- Pass **"BS4"** or **"BS6"**. Other spellings such as "BS 6" or "BS VI" are accepted.
+>- **BS4:** **'onLiveScanModulesList'** returns the BS4 engine modules and the general modules.
+>- **BS6:** before the list is returned, the SDK checks which ECUs the truck has. This usually takes a few seconds and never more than a minute, so show a progress indicator until **'onLiveScanModulesList'** fires. The list then holds the modules of those ECUs and the general modules. If the ECUs cannot be identified, all BS6 modules are listed so the user can still choose.
+>- The list is never empty.
+>- For every other make, and when the value is null, blank or anything else, the module list is the full one, exactly as with the five-parameter call. The five-parameter call keeps working as before.
+
 ### Step 4: Select a Live Data Scan Module
 After receiving the list of module names for the particular vehicle, you have to select a module to proceed further and get a list of commands available for a particular module.  
 Call **'selectLiveScanModule(String moduleName)'** function  
@@ -245,6 +256,8 @@ In this result hash map, Key is the command name, and Value is a custom class wh
    9. **module** -> Module name selected
 
 >Note (SDK version 0.9.2 and above) - The result map holds only the readings the user selected. The adapter setup commands sent between readings (such as **AT SP ...** and **AT SH ...**) are no longer included.
+
+>Note (SDK version 0.10.0 and above) - A reading's result can be text as well as a number, for example a status such as a switch being on or off. Display the result as text. Some manufacturer readings that returned no value in earlier versions now return one.
 
 ### Step 8: End Live Data Scan Process  
     gProLiveScanProcess.endLiveScan();
