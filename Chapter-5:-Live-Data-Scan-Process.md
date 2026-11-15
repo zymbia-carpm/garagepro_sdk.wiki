@@ -259,6 +259,18 @@ In this result hash map, Key is the command name, and Value is a custom class wh
 
 >Note (SDK version 0.10.0 and above) - A reading's result can be text as well as a number, for example a status such as a switch being on or off. Display the result as text. Some manufacturer readings that returned no value in earlier versions now return one.
 
+>Note (all SDK versions) - **Match each result to its reading by `id`, not by name.** The key of a reading in **onLiveScanModuleCommandList** is its ID, and **LiveDataContract.getId()** returns the same ID. The names can differ: the command list names a passenger-vehicle reading, for example, `"RPM - Basic"`, while the result map keys it as `"RPM"`. An app that looks results up by the command-list name shows those readings empty.
+>
+>       // commandList is the map from onLiveScanModuleCommandList: reading ID -> name
+>       for (LiveDataContract result : resultHashMap.values()) {
+>           String readingName = commandList.get(result.getId());
+>           // show result.getMetricResult() and result.getMetricUnit() in the row for readingName
+>       }
+
+>Note (all SDK versions) - **rawException** is `"FINISHED"` when the reading was read and calculated successfully. Any other value means the reading could not be read or calculated.
+
+>Note (SDK version 0.10.1 and above) - Starting live data again with the same **GProLiveScanProcess** object, or selecting readings again during a session, returns values. In earlier versions such a second session could return no value for any reading until the app reconnected to the scanner.
+
 ### Step 8: End Live Data Scan Process  
     gProLiveScanProcess.endLiveScan();
 Call **endLiveScan()** to stop the scan instantly, and save the data whatever is gathered till now. Live Data Scan will not end on its own, so this function should be called whenever you want to end the live data scan.
