@@ -150,6 +150,17 @@ you to change it:
 
 Both settings are static, affect the whole process, and have no effect on CAN control units.
 
+## Closing K-Line sessions (0.11.0)
+
+The scanner keeps a K-Line control unit's session open until it is told to close it. From
+**0.11.0**, when a scan moves from one K-Line control unit to the next, the SDK first closes the open
+session with the scanner's session-close command (`$tmendcan#`) and waits for the scanner to confirm
+it. It does the same before the scan moves on to CAN control units. This applies to scans, clearing
+codes and live data, and needs no code changes.
+
+This needs scanner firmware **SV 2.41** or later. On earlier firmware the SDK reads K-Line as in
+0.10.1. Waiting for the confirmation takes at most 3 seconds each time.
+
 ## Troubleshooting
 
 If a scan or live data comes back empty, turn on diagnostic logging **before creating the
@@ -162,7 +173,7 @@ Off by default. Leave it off in production.
 
 ## Upgrade
 
-    implementation ('com.github.zymbia-carpm:garagepro_sdk:v0.8.5') {
+    implementation ('com.github.zymbia-carpm:garagepro_sdk:v0.11.0') {
         transitive = true
     }
 
