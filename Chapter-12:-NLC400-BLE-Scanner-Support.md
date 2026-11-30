@@ -161,6 +161,12 @@ codes and live data, and needs no code changes.
 This needs scanner firmware **SV 2.41** or later. On earlier firmware the SDK reads K-Line as in
 0.10.1. Waiting for the confirmation takes at most 3 seconds each time.
 
+From **0.12.0** the SDK also closes the session of a control unit that did not answer, before it
+opens the next one. If the scanner still refuses to open a control unit, the SDK closes the open
+session and asks once more. On scanner firmware **SV 2.42** and **SV 2.43**, earlier SDK versions
+could read no fault codes from the K-Line control units asked after one that is not fitted to the
+vehicle, so use 0.12.0 or later with that firmware.
+
 ## Troubleshooting
 
 If a scan or live data comes back empty, turn on diagnostic logging **before creating the
@@ -173,7 +179,7 @@ Off by default. Leave it off in production.
 
 ## Upgrade
 
-    implementation ('com.github.zymbia-carpm:garagepro_sdk:v0.11.0') {
+    implementation ('com.github.zymbia-carpm:garagepro_sdk:v0.12.0') {
         transitive = true
     }
 
