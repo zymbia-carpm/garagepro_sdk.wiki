@@ -33,10 +33,21 @@ Every result and failure is delivered through the same **'GProScanListener'** /
 ## Scans stop while the engine is running (SDK version 0.9.1 and above)
 
 A fault scan or a clear-codes run on the C2C device ends if the engine is running when it starts or
-is started during the run. It also ends if the vehicle is moving. The run ends through
-**'onScanFailed'** or **'onClearFailed'**, and the message asks the user to switch the engine off,
-keep the ignition on, and start again. If the SDK cannot tell whether the engine is running, the run
-goes ahead.
+is started during the run. It also ends if the vehicle is moving when the run starts. The run ends
+through **'onScanFailed'** or **'onClearFailed'**, and the message asks the user to switch the engine
+off, keep the ignition on, and start again. If the SDK cannot tell whether the engine is running, the
+run goes ahead.
+
+From SDK version 0.11.1:
+
+- The SDK checks for a running engine about every 15 seconds through the run. A run normally stops
+  within about 20 seconds of the engine being started. On some vehicles it can take up to about
+  30 seconds.
+- A scan does not complete with the engine running. The SDK checks once more before it reports the
+  scan as completed.
+- **'onScanFailed'** or **'onClearFailed'** is called as soon as the engine is detected. The readings
+  taken so far are uploaded afterwards.
+- The checks add time to a scan or clear: about half a minute on a six-minute scan.
 
 *VIN checks, live data and DPF regeneration are not affected.*
 
