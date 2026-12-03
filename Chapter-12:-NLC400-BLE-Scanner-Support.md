@@ -184,6 +184,23 @@ with that firmware.
 A scan of a K-Line vehicle can take up to about a minute longer, because control units that were
 left out before are now read. A scan of a CAN-only vehicle can take a few seconds longer.
 
+## Scans while the scanner is busy (0.14.0)
+
+Earlier, a K-Line control unit that could not be opened the first time it was asked was left out for
+the rest of the scan. On some vehicles this was the engine, in particular when the scan was made with
+the engine running. From **0.14.0**:
+
+- The SDK asks such a control unit once more later in the scan, and asks it again whenever it is
+  seen answering. A control unit that is not fitted to the vehicle is not asked again.
+- A K-Line request finishes as soon as it is answered. With the engine running it could take 6
+  seconds each time.
+- A K-Line address that is not fitted takes about 3 seconds less.
+
+This applies to scans, clearing codes and live data, and needs no code changes.
+
+A scan made with the engine running can still miss a K-Line control unit. For a complete result,
+scan with the ignition on and the engine off.
+
 ## Troubleshooting
 
 If a scan or live data comes back empty, turn on diagnostic logging **before creating the
@@ -196,7 +213,7 @@ Off by default. Leave it off in production.
 
 ## Upgrade
 
-    implementation ('com.github.zymbia-carpm:garagepro_sdk:v0.13.0') {
+    implementation ('com.github.zymbia-carpm:garagepro_sdk:v0.14.0') {
         transitive = true
     }
 
