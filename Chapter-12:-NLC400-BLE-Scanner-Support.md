@@ -167,6 +167,23 @@ session and asks once more. On scanner firmware **SV 2.42** and **SV 2.43**, ear
 could read no fault codes from the K-Line control units asked after one that is not fitted to the
 vehicle, so use 0.12.0 or later with that firmware.
 
+## Missing fault codes on firmware SV 2.42 and 2.43 (0.13.0)
+
+From **0.13.0** the SDK reads two kinds of fault codes that earlier versions could leave out of a
+scan with the NLC400:
+
+- **K-Line.** On scanner firmware **SV 2.42** and **SV 2.43**, a K-Line control unit that is fitted
+  could be reported as not answering, and its fault codes were then missing. On some vehicles this
+  was the engine.
+- **CAN.** A control unit that had two or more stored fault codes could be left out of the scan
+  result, although the same control unit was read correctly on another scan of the same vehicle.
+
+Both apply to scans, clearing codes and live data, and need no code changes. Use 0.13.0 or later
+with that firmware.
+
+A scan of a K-Line vehicle can take up to about a minute longer, because control units that were
+left out before are now read. A scan of a CAN-only vehicle can take a few seconds longer.
+
 ## Troubleshooting
 
 If a scan or live data comes back empty, turn on diagnostic logging **before creating the
@@ -179,7 +196,7 @@ Off by default. Leave it off in production.
 
 ## Upgrade
 
-    implementation ('com.github.zymbia-carpm:garagepro_sdk:v0.12.0') {
+    implementation ('com.github.zymbia-carpm:garagepro_sdk:v0.13.0') {
         transitive = true
     }
 
