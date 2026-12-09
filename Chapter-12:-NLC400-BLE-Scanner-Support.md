@@ -201,6 +201,29 @@ This applies to scans, clearing codes and live data, and needs no code changes.
 A scan made with the engine running can still miss a K-Line control unit. For a complete result,
 scan with the ignition on and the engine off.
 
+## K-Line control units that fail to open, and repeat scans on one connection (0.15.0)
+
+Earlier, on some scanners a K-Line control unit could fail to open although it is fitted and
+working, and its fault codes were then missing from the scan. On some vehicles this was the engine.
+From **0.15.0**:
+
+- The SDK gives the scanner a short pause before it opens a K-Line control unit.
+- If the control unit still does not open, the SDK tries once more a few seconds later and then
+  moves on to the next control unit. A control unit that is not fitted to the vehicle is not tried
+  a second time.
+- Every scan, clear, VIN check and live-data run asks all control units again. Earlier, when your
+  app kept the scanner connected and started another scan, a K-Line control unit that had not
+  opened in the earlier scan was not asked again.
+
+This applies to scans, clearing codes and live data, and needs no code changes.
+
+A scan that includes K-Line control units takes longer: about 3.5 seconds each time the SDK opens
+one. Where a vehicle's scan includes several, this can add up to about a minute. Scans with no
+K-Line control units are unchanged.
+
+For a complete result, scan with the ignition on and the engine off. Your app should send nothing
+else to the scanner while a scan, clear, VIN check or live-data run is in progress.
+
 ## Troubleshooting
 
 If a scan or live data comes back empty, turn on diagnostic logging **before creating the
@@ -213,7 +236,7 @@ Off by default. Leave it off in production.
 
 ## Upgrade
 
-    implementation ('com.github.zymbia-carpm:garagepro_sdk:v0.14.0') {
+    implementation ('com.github.zymbia-carpm:garagepro_sdk:v0.15.0') {
         transitive = true
     }
 
