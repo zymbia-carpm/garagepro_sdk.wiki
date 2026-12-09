@@ -92,16 +92,38 @@ When you call the **'initLiveScan(...)'** function, the SDK will perform a serie
 
 >Note (SDK version 0.9.0 and above) - If the SDK already has an open connection to the selected scanner, for example from a VIN check or a scan you ran just before, even on another process object, it reuses that connection and skips step 4: the scanner dialog is not shown, and **'onLiveScanScannerConnectionCompleted'** still fires. If the scanner connection has dropped by the time you select the readings (Step 5), the session ends with **'onLiveScanFailed'**; call **'initLiveScan(...)'** again. See [Chapter 13](https://github.com/zymbia-carpm/garagepro_sdk/wiki/Chapter-13:-Shared-Connection,-Supported-Live-Readings-and-Scan-VIN-%28v0.9.0-update%29).
 
->Note (SDK version 0.10.0 and above) - **Emission norm for Ashok Leyland HCV trucks (optional).** For the makes Ashok Leyland HCV and Ashok Leyland HCV EDC you can pass the truck's emission norm as one more parameter, so that the module list holds only the modules that fit the truck:
->
->     String emissionNorm = "BS6";   // or "BS4"
->     gProLiveScanProcess.initLiveScan(makeName, modelName, variantName, registrationNumber, jobCardId, emissionNorm);
->
->- Pass **"BS4"** or **"BS6"**. Other spellings such as "BS 6" or "BS VI" are accepted.
->- **BS4:** **'onLiveScanModulesList'** returns the BS4 engine modules and the general modules.
->- **BS6:** before the list is returned, the SDK checks which ECUs the truck has. This usually takes a few seconds and never more than a minute, so show a progress indicator until **'onLiveScanModulesList'** fires. The list then holds the modules of those ECUs and the general modules. If the ECUs cannot be identified, all BS6 modules are listed so the user can still choose.
->- The list is never empty.
->- For every other make, and when the value is null, blank or anything else, the module list is the full one, exactly as with the five-parameter call. The five-parameter call keeps working as before.
+#### Ashok Leyland HCV and Ashok Leyland HCV EDC: pass the emission norm for automatic ECU detection
+*(SDK version 0.10.0 and above)*
+
+An Ashok Leyland HCV truck can carry one of several engine ECUs and one of several after-treatment ECUs. The SDK can detect which ones a truck has and return only their modules, but **only when your app passes the truck's emission norm (BS IV or BS VI) to 'initLiveScan(...)'**. Without the emission norm there is no ECU detection and the module list holds every module of the make.
+
+Pass the emission norm as one more parameter:
+
+    String emissionNorm = "BS6";   // "BS6" for a BS VI truck, "BS4" for a BS IV truck
+
+    // Start by make
+    gProLiveScanProcess.initLiveScan(makeName, modelName, variantName, registrationNumber, jobCardId, emissionNorm);
+
+    // Or start by ucmId, after a VIN check
+    gProLiveScanProcess.initLiveScan(ucmId, emissionNorm);
+
+**What to pass**
+- **"BS4"** for a BS IV truck and **"BS6"** for a BS VI truck. "BS IV", "BS VI", "BSIV", "BSVI", "BS 4" and "BS 6" are accepted too, in upper or lower case.
+- Pass it on every **'initLiveScan(...)'** call. The SDK does not keep it from an earlier session.
+- It applies to the makes Ashok Leyland HCV and Ashok Leyland HCV EDC. Use the make name listed for your account; for Ashok Leyland HCV EDC that is `ashok-leyland-hcv-edc`.
+
+**What 'onLiveScanModulesList' returns**
+- **BS VI:** before the list is returned, the SDK detects the truck's ECUs. This usually takes a few seconds and never more than a minute, so show a progress indicator until **'onLiveScanModulesList'** fires. The list then holds the modules of the ECUs it found, for example "Diesel injection Bosch MD1" and "Aftertreatment system (Cummins CM1788 ACM)", and the general modules "Engine" and "Battery Voltage".
+  - The engine ECUs it can detect are Bosch MD1, Denso A4/A6/H6 and Delphi 7.1 DCM. The after-treatment ECUs are Albonair (ACU) and Cummins CM1788 (ACM).
+  - If the engine ECU or the after-treatment ECU cannot be detected, every module of that kind is listed so the user can still choose. If neither can be detected, all five are listed.
+- **BS IV:** no detection is needed. The list holds the BS IV engine modules ("Engine EDC15 24V", "Engine EDC17 24V" and "J1939 Engine") and the general modules.
+- **No emission norm, or any other value:** there is no ECU detection. The list holds every module of the make, exactly as with the five-parameter call. The five-parameter call keeps working as before.
+- With an emission norm the list holds only the modules described above. The make's other modules, such as the ABS and instrument cluster modules, are listed only when no norm is passed.
+- The list is never empty.
+
+**In your app**
+- Ask the user for the emission norm when they pick an Ashok Leyland HCV truck. It can be checked on the registration certificate (RC) or the PUC certificate. BS IV trucks were usually registered before April 2020 and BS VI trucks from April 2020.
+- For every other make the emission norm is ignored.
 
 ### Step 4: Select a Live Data Scan Module
 After receiving the list of module names for the particular vehicle, you have to select a module to proceed further and get a list of commands available for a particular module.  
@@ -110,6 +132,8 @@ Call **'selectLiveScanModule(String moduleName)'** function
     gProLiveScanProcess.selectLiveScanModule(moduleName);
 where moduleName is the selected module for which you want to see the available live data commands.  
 This function will fetch all the available live data commands for this selected module, and returns a hash map of the commands. The callback function is **onLiveScanModuleCommandList(HashMap<Integer, String> commandList)** where Key of the hashmap is an unique ID of the command, and Value is the name of the command.  
+
+>Note (SDK version 0.16.0 and above) - On Ashok Leyland HCV EDC, **'onLiveScanModuleCommandList'** now arrives as soon as the module is selected. Earlier versions first ran a check on the vehicle, which took several seconds. A module also always lists all its readings.
 
 **Optional (SDK version 0.9.0 and above): offer only the readings this vehicle supports.** Register a **'GProLiveDataSupportListener'** before you call **'initLiveScan(...)'**. While it is registered, **'selectLiveScanModule(...)'** runs a short check of the vehicle (usually 1 to 3 seconds, but up to about 20 seconds when the adapter is barely answering, so show a progress indicator and ignore further module taps until the list arrives), and the result arrives just before **'onLiveScanModuleCommandList'**, which still carries the full list:
 
