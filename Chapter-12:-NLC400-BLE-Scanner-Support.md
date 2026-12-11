@@ -36,6 +36,9 @@ Create the connection with the scanner's GATT UUIDs, then connect using the SDK'
 *`device` is the scanner's `BluetoothDevice`, taken from your own BLE scan. The UUIDs above are the
 NLC400's.*
 
+*Newer scanner firmware answers on a second notify characteristic. From **0.18.0** you name it as a
+fourth argument; see* A second notify characteristic (0.18.0) *below.*
+
 While the connection is attached:
 
 - Pass **`connection.getGattCallback()`** to `connectGatt` exactly as returned. Do not wrap it or
@@ -239,6 +242,32 @@ This applies to scans, clearing codes and live data, and needs no code changes.
 For a complete result, scan with the ignition on and the engine off. Your app should send nothing
 else to the scanner while a scan, clear, VIN check or live-data run is in progress.
 
+## A second notify characteristic (0.18.0)
+
+Newer NLC400 firmware answers on a second notify characteristic as well as the first. Earlier the
+SDK listened on one, so a scan on such a scanner could come back with no results. From **0.18.0**
+`forBle` takes the second characteristic as a fourth argument, and the SDK listens on both:
+
+    GProDeviceConnection connection = GProDeviceConnection.forBle(
+            UUID.fromString("0000d0f0-0000-1000-8000-00805f9b34fb"),   // service
+            UUID.fromString("f3ef0320-f04f-47b0-4620-4921b116d133"),   // write characteristic
+            UUID.fromString("6825da15-2f00-8b21-6967-d1508b232801"),   // notify characteristic
+            UUID.fromString("00001603-0000-1000-8000-00805f9b34fb"));  // second notify characteristic
+
+- **One call for every scanner.** If a scanner does not have the second characteristic, the SDK
+  listens on the first alone. Your app does not need to know which firmware a scanner carries.
+- With `null` as the fourth argument, the call is the same as the three-argument `forBle`, which
+  is unchanged.
+- The rest of *Step 1* is the same: pass `connection.getGattCallback()` to `connectGatt` exactly as
+  returned, then call `attachGatt(gatt)`. The SDK turns on notifications for both characteristics
+  itself.
+
+The second UUID above is the one on the newer NLC400 firmware. If your scanner supplier gives a
+different one, pass theirs.
+
+This applies to the VIN check, scans, clearing codes and live data. The callbacks and results are
+unchanged.
+
 ## Troubleshooting
 
 If a scan or live data comes back empty, turn on diagnostic logging **before creating the
@@ -251,7 +280,7 @@ Off by default. Leave it off in production.
 
 ## Upgrade
 
-    implementation ('com.github.zymbia-carpm:garagepro_sdk:v0.17.0') {
+    implementation ('com.github.zymbia-carpm:garagepro_sdk:v0.18.0') {
         transitive = true
     }
 
