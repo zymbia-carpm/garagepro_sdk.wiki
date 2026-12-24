@@ -268,6 +268,19 @@ different one, pass theirs.
 This applies to the VIN check, scans, clearing codes and live data. The callbacks and results are
 unchanged.
 
+## Control units missing from a scan (0.18.1)
+
+Earlier, on some vehicles, Ford and Honda among them, a scan could complete without the replies of
+some CAN control units, and their fault codes were then missing. On Ford this affected control units
+other than the engine, such as Parking Assist, ABS and Airbag. On Honda it could affect every
+control unit, the engine included. From **0.18.1** the SDK receives these replies.
+
+This applies to scans, clearing codes and live data, and needs no code changes. The callbacks and
+results are unchanged.
+
+We recommend scanning again any Ford or Honda vehicle whose earlier scan on this scanner showed no
+fault codes, with the ignition on and the engine off.
+
 ## Troubleshooting
 
 If a scan or live data comes back empty, turn on diagnostic logging **before creating the
@@ -280,7 +293,7 @@ Off by default. Leave it off in production.
 
 ## Upgrade
 
-    implementation ('com.github.zymbia-carpm:garagepro_sdk:v0.18.0') {
+    implementation ('com.github.zymbia-carpm:garagepro_sdk:v0.18.1') {
         transitive = true
     }
 
